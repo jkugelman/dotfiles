@@ -1,0 +1,82 @@
+<title>__TITLE__: Prior Clues</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one dense row per entry — entry on the left, open clues then clues that ran on the right. */
+:root{
+  --bg:#ffffff; --fg:#16181d; --muted:#6a707b; --line:#e3e5ea; --ok:#17804c; --warn:#b4560c; --tag:#eef0f3;
+  --body:"Libre Franklin",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121418; --fg:#e8eaee; --muted:#959ca8; --line:#2a2e37; --ok:#6fd39c; --warn:#f0a868; --tag:#22262e; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121418; --fg:#e8eaee; --muted:#959ca8; --line:#2a2e37; --ok:#6fd39c; --warn:#f0a868; --tag:#22262e; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.4}
+.wrap{max-width:1000px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-weight:800;font-size:1.35rem;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 10px;font-size:.85rem}
+.bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-block:6px;border-bottom:1px solid var(--line);z-index:5;font-size:.85rem}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar input[type=search]{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:3px 8px;border-radius:4px;width:150px;max-width:100%}
+input:focus-visible{outline:2px solid var(--ok);outline-offset:1px}
+.key{color:var(--muted);margin-left:auto}
+.key b{color:var(--ok);font-weight:600}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;padding-block:5px;border-bottom:1px solid var(--line)}
+.e{font:600 .9rem var(--mono);letter-spacing:.04em;word-break:break-word}
+.e small{display:block;font-size:.68rem;color:var(--muted);font-weight:500}
+.cl{margin:0;padding:0;list-style:none;display:grid;gap:1px}
+.cl li{display:block}
+.cl li.ran{color:var(--muted)}
+.cl li.ran .t{text-decoration:line-through}
+.n{font-size:.75rem;color:var(--muted);margin-left:8px}
+.n b{font:500 .7rem var(--mono);background:var(--tag);padding:0 3px;border-radius:2px;margin-right:4px}
+details{margin-top:18px;color:var(--muted);font-size:.85rem}
+summary{cursor:pointer;font-weight:600}
+details li{max-width:75ch}
+@media (max-width:560px){.row{grid-template-columns:1fr;gap:2px}.key{margin-left:0}}
+</style>
+<div class="wrap">
+  <h1>__TITLE__: prior clues</h1>
+  <p class="sub" id="sub"></p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Find an entry" aria-label="Find an entry">
+    <span class="key"><b>Open</b> clues first, then <s>clues that ran</s></span>
+  </div>
+  <main id="list"></main>
+  <details>
+    <summary>How this was compiled</summary>
+    <ul>
+      <li>Open clues are commented-out clues plus uncommented alternates. In an uncommented block, the first clue is treated as the one that ran.</li>
+      <li>Open clues whose wording or pun is essentially the same as one that ran are left off.</li>
+      <li>Puzzles with no usable text file were read from their .puz, .ipuz or submission PDF. Hover a clue for the file it came from.</li>
+    </ul>
+  </details>
+</div>
+<script>
+const DATA = __DATA__;
+const TOTAL = __TOTAL__;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clueHTML = s => esc(s).replace(/&lt;(\/?)i&gt;/g, "<$1i>");
+const ptitle = c => c.src || "";
+const tag = c => `<span class="n"><b>#${esc(c.num)}</b>${esc(c.title)}</span>`;
+const key = s => s.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^a-z0-9]/g, "");
+function openList(e) {
+  const seen = new Set(), out = [];
+  for (const i of e.open) {
+    const k = key(i.clue); if (seen.has(k)) continue; seen.add(k); out.push(i);
+  }
+  return out;
+}
+function render() {
+  const q = document.getElementById("q").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const rows = DATA.filter(e => !q || e.entry.toUpperCase().replace(/[^A-Z0-9]/g, "").includes(q));
+  document.getElementById("list").innerHTML = rows.map(e => {
+    const open = openList(e);
+    const item = (i, cls) => `<li class="${cls}" title="${esc(ptitle(i))}"><span class="t">${clueHTML(i.clue)}</span>${tag(i)}</li>`;
+    const li = open.map(i => item(i, "")).join("") + e.ran.map(i => item(i, "ran")).join("");
+    return `<div class="row"><div class="e">${esc(e.entry)}<small>${e.slot}</small></div><div><ul class="cl">${li}</ul></div></div>`;
+  }).join("");
+}
+document.getElementById("sub").textContent = `${DATA.length} of ${TOTAL} entries have been clued before. Hover a clue for the file it came from.`;
+document.getElementById("q").addEventListener("input", render);
+render();
+</script>
