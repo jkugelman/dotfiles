@@ -98,6 +98,15 @@ if [[ -e $HOME/.cargo/env ]]; then
     . "$HOME/.cargo/env"
 fi
 
+# Add elan's lean and lake to path if Lean is installed. elan's own env script
+# prepends unconditionally, so this guards against duplicates instead.
+if [[ -d $HOME/.elan/bin ]]; then
+    case ":$PATH:" in
+        *":$HOME/.elan/bin:"*) ;;
+        *) PATH="$HOME/.elan/bin:$PATH"; export PATH ;;
+    esac
+fi
+
 # Load fnm (Fast Node Manager) if it's installed. --use-on-cd switches the
 # Node version on entering a directory with a .node-version or .nvmrc file.
 # fnm's init is near-instant, so eager loading costs nothing meaningful.
