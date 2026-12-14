@@ -107,8 +107,6 @@ It is pre-approved in `~/.claude/settings.json`, so it runs without a permission
 
 A plan written to think through imminent work — one you'll implement right away and then discard — is ephemeral: write it to `/tmp`, not into the repo, and don't commit it. Only a plan that stays useful in version control for a while, and isn't about to be implemented, belongs in the repo.
 
-For a substantial rearchitecture whose feasibility is hard to judge up front, write the plan as a standalone doc and have an independent agent vet it before writing any code. Structure it so a reviewer can check the reasoning: load-bearing claims carry `file:line` anchors, validated claims stay separate from uncertain ones, and it closes with a list of what to verify during implementation.
-
 ## Don't warn me that `/tmp` files are ephemeral
 
 I know files written to `/tmp` can be deleted at any time — it's why I send things there. Don't caveat, warn, or hedge about that when writing to `/tmp`; just write the file.
