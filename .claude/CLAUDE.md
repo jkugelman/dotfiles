@@ -2,7 +2,7 @@
 
 ## Committing
 
-Commit at every complete, shippable point, in every repo and session, without asking first. Don't stop at proposing a message.
+Commit at every complete, shippable point without asking first.
 
 A commit is an atomic piece of work that could ship on its own. Group work into shippable chunks, not one commit per task step. When a rework sits half-done for a long stretch, make a few large shippable commits, not many small broken ones, and squash out throwaway WIP checkpoints before pushing.
 
